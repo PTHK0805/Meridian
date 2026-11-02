@@ -1,15 +1,21 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
-const HOURS_12 = Array.from({ length: 12 }, (_, index) => index + 1);
-const HOURS_24 = Array.from({ length: 24 }, (_, index) => index);
-const MINUTES = Array.from({ length: 60 }, (_, index) => index);
-const MERIDIEM = ["AM", "PM"];
+const QUICK_MINUTES = [0, 15, 30, 45];
 
 interface TimePickerProps {
   /** Wall time as 24h `HH:MM`. */
   value: string;
   hour12: boolean;
   onChange: (value: string) => void;
+}
+
+function pad(value: number): string {
+  return String(value).padStart(2, "0");
+}
+
+function displayHour(hour24: number, hour12: boolean): string {
+  if (!hour12) return pad(hour24);
+  return pad(hour24 % 12 === 0 ? 12 : hour24 % 12);
 }
 
 export function formatTime(value: string, hour12: boolean): string {
@@ -22,81 +28,150 @@ export function formatTime(value: string, hour12: boolean): string {
 }
 
 export function TimePicker({ value, hour12, onChange }: TimePickerProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [hourText, minuteText] = value.split(":");
-  const hour24 = Number(hourText);
-  const minute = Number(minuteText);
+  const [hourText, setHourText] = useState(() => displayHour(Number(value.split(":")[0]), hour12));
+  const [minuteText, setMinuteText] = useState(() => pad(Number(value.split(":")[1])));
+  const lastValue = useRef(value);
+
+  const [hour24, minute] = value.split(":").map(Number);
   const isPm = hour24 >= 12;
+  const minHour = hour12 ? 1 : 0;
+  const maxHour = hour12 ? 12 : 23;
 
-  // bring the current values into view, in every column
+  // Sync only changes that came from outside (Now, quick presets, parent reset).
   useEffect(() => {
-    containerRef.current?.querySelectorAll(".time__option--active").forEach((option) => {
-      option.scrollIntoView({ block: "center" });
-    });
-  }, []);
+    if (value === lastValue.current) return;
+    lastValue.current = value;
+    setHourText(displayHour(Number(value.split(":")[0]), hour12));
+    setMinuteText(pad(Number(value.split(":")[1])));
+  }, [value, hour12]);
 
-  const setHour = (next: number) => {
-    const clamped = Math.max(0, Math.min(23, next));
-    onChange(`${String(clamped).padStart(2, "0")}:${String(minute).padStart(2, "0")}`);
+  const emit = (nextHour: number, nextMinute: number, syncText = true) => {
+    const next = `${pad(Math.min(23, Math.max(0, nextHour)))}:${pad(Math.min(59, Math.max(0, nextMinute)))}`;
+    lastValue.current = next;
+    onChange(next);
+    if (syncText) {
+      setHourText(displayHour(Number(next.split(":")[0]), hour12));
+      setMinuteText(next.split(":")[1]);
+    }
   };
 
-  const setMinute = (next: number) => {
-    onChange(`${String(hour24).padStart(2, "0")}:${String(next).padStart(2, "0")}`);
+  const handleHour = (raw: string) => {
+    const digits = raw.replace(/\D/g, "").slice(0, 2);
+    setHourText(digits);
+    if (!digits) return;
+    const parsed = Number(digits);
+    if (parsed < minHour || parsed > maxHour) return;
+    const nextHour = hour12 ? (parsed % 12) + (isPm ? 12 : 0) : parsed;
+    emit(nextHour, minute, false);
+  };
+
+  const handleMinute = (raw: string) => {
+    const digits = raw.replace(/\D/g, "").slice(0, 2);
+    setMinuteText(digits);
+    if (!digits) return;
+    const parsed = Number(digits);
+    if (parsed > 59) return;
+    emit(hour24, parsed, false);
+  };
+
+  const restoreHour = () => setHourText(displayHour(hour24, hour12));
+  const restoreMinute = () => setMinuteText(pad(minute));
+
+  const stepHour = (delta: number) => {
+    const next = (hour24 + delta + 24) % 24;
+    emit(next, minute);
+  };
+
+  const stepMinute = (delta: number) => {
+    const next = (minute + delta + 60) % 60;
+    emit(hour24, next);
   };
 
   const setMeridiem = (pm: boolean) => {
-    const hour12Value = hour24 % 12;
-    setHour(pm ? hour12Value + 12 : hour12Value);
+    if (pm === isPm) return;
+    emit((hour24 % 12) + (pm ? 12 : 0), minute);
   };
 
   return (
-    <div className="time" ref={containerRef}>
-      <div className="time__column">
-        {(hour12 ? HOURS_12 : HOURS_24).map((hour) => {
-          const target = hour12 ? (isPm ? (hour % 12) + 12 : hour % 12) : hour;
-          return (
+    <div className="time">
+      <div className="time__entry">
+        <input
+          className="time__input"
+          value={hourText}
+          onChange={(event) => handleHour(event.currentTarget.value)}
+          onBlur={restoreHour}
+          onFocus={(event) => event.currentTarget.select()}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              event.preventDefault();
+              stepHour(event.key === "ArrowUp" ? 1 : -1);
+            } else if (event.key === "Enter") {
+              event.currentTarget.blur();
+            }
+          }}
+          inputMode="numeric"
+          maxLength={2}
+          autoComplete="off"
+          title="Type a time or use the arrow keys"
+          aria-label="Hour"
+        />
+        <span className="time__colon">:</span>
+        <input
+          className="time__input"
+          value={minuteText}
+          onChange={(event) => handleMinute(event.currentTarget.value)}
+          onBlur={restoreMinute}
+          onFocus={(event) => event.currentTarget.select()}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+              event.preventDefault();
+              stepMinute(event.key === "ArrowUp" ? 1 : -1);
+            } else if (event.key === "Enter") {
+              event.currentTarget.blur();
+            }
+          }}
+          inputMode="numeric"
+          maxLength={2}
+          autoComplete="off"
+          title="Type a time or use the arrow keys"
+          aria-label="Minute"
+        />
+
+        {hour12 && (
+          <div className="time__meridiem">
             <button
-              key={hour}
               type="button"
-              className={`time__option${target === hour24 ? " time__option--active" : ""}`}
-              onClick={() => setHour(target)}
+              className={`time__meridiem-btn${!isPm ? " time__meridiem-btn--active" : ""}`}
+              onClick={() => setMeridiem(false)}
+              aria-pressed={!isPm}
             >
-              {hour12 ? hour : String(hour).padStart(2, "0")}
+              AM
             </button>
-          );
-        })}
+            <button
+              type="button"
+              className={`time__meridiem-btn${isPm ? " time__meridiem-btn--active" : ""}`}
+              onClick={() => setMeridiem(true)}
+              aria-pressed={isPm}
+            >
+              PM
+            </button>
+          </div>
+        )}
       </div>
 
-      <div className="time__column">
-        {MINUTES.map((entry) => (
+      <div className="time__quick">
+        <span className="time__quick-label">Min</span>
+        {QUICK_MINUTES.map((entry) => (
           <button
             key={entry}
             type="button"
-            className={`time__option${entry === minute ? " time__option--active" : ""}`}
-            onClick={() => setMinute(entry)}
+            className={`time__quick-btn${minute === entry ? " time__quick-btn--active" : ""}`}
+            onClick={() => emit(hour24, entry)}
           >
-            {String(entry).padStart(2, "0")}
+            :{pad(entry)}
           </button>
         ))}
       </div>
-
-      {hour12 && (
-        <div className="time__column time__column--meridiem">
-          {MERIDIEM.map((label) => {
-            const pm = label === "PM";
-            return (
-              <button
-                key={label}
-                type="button"
-                className={`time__option${pm === isPm ? " time__option--active" : ""}`}
-                onClick={() => setMeridiem(pm)}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

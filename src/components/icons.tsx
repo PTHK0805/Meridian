@@ -68,6 +68,24 @@ export function ChevronDownIcon({ size = 11 }: IconProps) {
   );
 }
 
+export function SwapIcon({ size = 15 }: IconProps) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 8h15l-3.5-3.5M20 16H5l3.5 3.5" />
+    </svg>
+  );
+}
+
 export function RefreshIcon({ size = 13 }: IconProps) {
   return (
     <svg

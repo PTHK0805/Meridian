@@ -1,7 +1,7 @@
 import type { ThemeMode } from "../lib/storage";
 import type { ResolvedTheme } from "../hooks/useTheme";
 import { themeLabel } from "../hooks/useTheme";
-import { CalendarIcon, CloseIcon, CompactIcon, InfoIcon, MonitorIcon, MoonIcon, PinIcon, SunIcon } from "./icons";
+import { CalendarIcon, CloseIcon, CompactIcon, InfoIcon, MonitorIcon, MoonIcon, PinIcon, SunIcon, SwapIcon } from "./icons";
 
 function ThemeIcon({ mode }: { mode: ThemeMode }) {
   if (mode === "light") return <SunIcon size={15} />;
@@ -15,12 +15,14 @@ interface TitleBarProps {
   resolvedTheme: ResolvedTheme;
   infoActive: boolean;
   calendarActive: boolean;
+  convertActive: boolean;
   updateAvailable: boolean;
   onTogglePin: () => void;
   onCompact: () => void;
   onCycleTheme: () => void;
   onInfo: () => void;
   onCalendar: () => void;
+  onConvert: () => void;
   onClose: () => void;
 }
 
@@ -30,12 +32,14 @@ export function TitleBar({
   resolvedTheme,
   infoActive,
   calendarActive,
+  convertActive,
   updateAvailable,
   onTogglePin,
   onCompact,
   onCycleTheme,
   onInfo,
   onCalendar,
+  onConvert,
   onClose,
 }: TitleBarProps) {
   return (
@@ -53,6 +57,16 @@ export function TitleBar({
           data-tour="calendar"
         >
           <CalendarIcon />
+        </button>
+        <button
+          type="button"
+          className={`icon-btn${convertActive ? " icon-btn--active" : ""}`}
+          onClick={onConvert}
+          title="Time converter"
+          aria-pressed={convertActive}
+          data-tour="convert"
+        >
+          <SwapIcon />
         </button>
         <button
           type="button"

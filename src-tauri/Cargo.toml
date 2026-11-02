@@ -1,6 +1,6 @@
 [package]
 name = "world-clock"
-version = "0.7.0"
+version = "0.8.0"
 description = "Meridian — a lightweight always-on-top world clock widget"
 authors = ["Phyo Thiha Kyaw <ptkyaw505@gmail.com>"]
 license = "MIT"

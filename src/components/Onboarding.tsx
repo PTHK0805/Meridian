@@ -18,6 +18,11 @@ const STEPS: TourStep[] = [
     body: "Plan meetings across timezones, add reminders, and connect a Google Calendar feed.",
   },
   {
+    target: "convert",
+    title: "Time converter",
+    body: "Pick any city, date and time to see it in every city you track.",
+  },
+  {
     target: "info",
     title: "About & updates",
     body: "Version, developer links and update status. A dot appears when an update is ready — replay this tour here.",

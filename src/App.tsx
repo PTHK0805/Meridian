@@ -5,6 +5,7 @@ import { CompactClock } from "./components/CompactClock";
 import { Footer } from "./components/Footer";
 import { HeroClock } from "./components/HeroClock";
 import { Onboarding } from "./components/Onboarding";
+import { TimeCalculator } from "./components/TimeCalculator";
 import { TitleBar } from "./components/TitleBar";
 import { ZoneList } from "./components/ZoneList";
 import { ZonePickerPanel } from "./components/ZonePickerPanel";
@@ -19,7 +20,7 @@ import { clearFeedCache, fetchFeed, loadFeedCache, toMeetings, type FeedCache } 
 import { syncReminders } from "./lib/reminders";
 import { closeWidget, currentPosition, resizeToContent, restorePosition, setPinned } from "./lib/window";
 
-type PickerMode = "list" | "primary" | "about" | "calendar";
+type PickerMode = "list" | "primary" | "about" | "calendar" | "convert";
 
 const FEED_ERRORS: Record<string, string> = {
   "bad-url": "That doesn't look like a Google Calendar iCal address.",
@@ -232,12 +233,14 @@ function App() {
             resolvedTheme={resolvedTheme}
             infoActive={picker === "about"}
             calendarActive={picker === "calendar"}
+            convertActive={picker === "convert"}
             updateAvailable={updater.status === "downloading" || updater.status === "ready"}
             onTogglePin={() => update({ pinned: !settings.pinned })}
             onCompact={() => toggleCompact(true)}
             onCycleTheme={() => update({ theme: nextThemeMode(settings.theme) })}
             onInfo={() => setPicker((mode) => (mode === "about" ? null : "about"))}
             onCalendar={() => setPicker((mode) => (mode === "calendar" ? null : "calendar"))}
+            onConvert={() => setPicker((mode) => (mode === "convert" ? null : "convert"))}
             onClose={() => void handleClose()}
           />
           {picker === "calendar" ? (
@@ -269,6 +272,13 @@ function App() {
               }}
               onSave={saveMeeting}
               onDelete={deleteMeeting}
+              onClose={() => setPicker(null)}
+            />
+          ) : picker === "convert" ? (
+            <TimeCalculator
+              heroZone={heroZone}
+              zones={settings.zones}
+              hour12={settings.hour12}
               onClose={() => setPicker(null)}
             />
           ) : picker === "about" ? (
