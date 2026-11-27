@@ -30,7 +30,7 @@ const STEPS: TourStep[] = [
   {
     target: "theme",
     title: "Theme",
-    body: "Cycles follow Windows → light → dark. The icon shows the current mode.",
+    body: "Cycles follow system → light → dark. The icon shows the current mode.",
   },
   {
     target: "compact",
@@ -50,7 +50,7 @@ const STEPS: TourStep[] = [
   {
     target: "hero-zone",
     title: "Switch the main clock",
-    body: "Click the city name to show another timezone in the big clock — or pick Local time to follow Windows.",
+    body: "Click the city name to show another timezone in the big clock — or pick Local time to follow your system.",
   },
   {
     target: "add-zone",
@@ -64,7 +64,7 @@ const STEPS: TourStep[] = [
   },
   {
     title: "You're all set",
-    body: "The widget lives in the tray: right-click the icon for Show / Hide, Start with Windows, and Quit. Replay this tour from About.",
+    body: "The widget lives in the tray: right-click its icon for Show / Hide, Start at login, and Quit. Replay this tour from About.",
   },
 ];
 

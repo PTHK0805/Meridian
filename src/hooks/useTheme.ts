@@ -29,6 +29,6 @@ export function nextThemeMode(mode: ThemeMode): ThemeMode {
 }
 
 export function themeLabel(mode: ThemeMode, resolved: ResolvedTheme): string {
-  if (mode === "system") return `Theme: follow Windows (${resolved})`;
+  if (mode === "system") return `Theme: follow system (${resolved})`;
   return `Theme: ${mode}`;
 }

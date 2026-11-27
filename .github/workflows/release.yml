@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  release:
+  windows:
     runs-on: windows-latest
     permissions:
       contents: write
@@ -40,8 +40,70 @@ jobs:
         with:
           tagName: v__VERSION__
           releaseName: "Meridian v__VERSION__"
-          releaseBody: "Install the setup .exe from the assets below. Existing installs will pick this up automatically from the app's About screen."
+          releaseBody: |
+            **Windows** — run the setup `.exe` from the assets below.
+
+            **macOS** — open the `.dmg` and drag Meridian into Applications. The macOS build is not signed with an Apple Developer certificate, so macOS blocks the first launch: open **System Settings → Privacy & Security**, scroll to Security, and click **Open Anyway** next to Meridian. It opens normally after that.
+
+            Existing installs pick the update up from the About screen.
           releaseDraft: false
           prerelease: false
           includeUpdaterJson: true
           updaterJsonPreferNsis: true
+
+  # Runs after Windows on purpose: both jobs rewrite latest.json, and the action merges
+  # the entries already in the release. Running them in parallel can drop the other
+  # platform's entry, which would silently break auto-updates.
+  macos:
+    needs: windows
+    if: ${{ needs.windows.result == 'success' }}
+    runs-on: macos-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          # one universal build covers Apple Silicon and Intel
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      # Ad-hoc signing is required for Apple Silicon apps downloaded from the Internet,
+      # but needs no paid Apple Developer account. The app is deliberately not notarized;
+      # users approve the first launch through System Settings > Privacy & Security.
+      - name: Build, sign and publish
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: "-"
+        with:
+          tagName: v__VERSION__
+          releaseName: "Meridian v__VERSION__"
+          releaseBody: |
+            **Windows** — run the setup `.exe` from the assets below.
+
+            **macOS** — open the `.dmg` and drag Meridian into Applications. The macOS build is not signed with an Apple Developer certificate, so macOS blocks the first launch: open **System Settings → Privacy & Security**, scroll to Security, and click **Open Anyway** next to Meridian. It opens normally after that.
+
+            Existing installs pick the update up from the About screen.
+          releaseDraft: false
+          prerelease: false
+          includeUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: --target universal-apple-darwin

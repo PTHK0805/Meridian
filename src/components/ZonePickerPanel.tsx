@@ -119,7 +119,7 @@ export function ZonePickerPanel({
               </span>
               Local time
             </span>
-            <span className="picker__zone">follows your Windows timezone</span>
+            <span className="picker__zone">follows your system timezone</span>
             <span className="picker__offset">{offsetLabel(localTimeZone, now)}</span>
           </button>
         )}

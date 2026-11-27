@@ -6,6 +6,7 @@ import "./styles/global.css";
 
 const params = new URLSearchParams(window.location.search);
 const isNotification = params.get("view") === "notification";
+const isCentered = params.get("center") === "1";
 
 ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <React.StrictMode>
@@ -15,6 +16,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
         body={params.get("body") ?? ""}
         sound={params.get("sound") !== "0"}
         link={params.get("link") || null}
+        center={isCentered}
       />
     ) : (
       <App />

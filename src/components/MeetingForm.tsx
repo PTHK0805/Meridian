@@ -79,6 +79,7 @@ export function MeetingForm({
   const [timeZone, setTimeZone] = useState(draft.timeZone);
   const [leadMinutes, setLeadMinutes] = useState<number | null>(draft.leadMinutes);
   const [sound, setSound] = useState(draft.sound);
+  const [reminderPosition, setReminderPosition] = useState(draft.reminderPosition);
   const [link, setLink] = useState(draft.link ?? "");
   const [recurrence, setRecurrence] = useState<RecurrenceRule | null>(draft.recurrence);
   const [untilCursor, setUntilCursor] = useState(() => {
@@ -158,6 +159,7 @@ export function MeetingForm({
       timeZone,
       leadMinutes,
       sound,
+      reminderPosition,
       link: normalizedLink,
       recurrence,
     });
@@ -498,6 +500,29 @@ export function MeetingForm({
             </button>
           ))}
         </div>
+        {leadMinutes !== null && (
+          <div className="form__position">
+            <span className="form__label">Reminder position</span>
+            <div className="form__chips">
+              <button
+                type="button"
+                className={`form__chip${reminderPosition === "corner" ? " form__chip--active" : ""}`}
+                onClick={() => setReminderPosition("corner")}
+                title="Bottom-right corner of the screen"
+              >
+                Corner
+              </button>
+              <button
+                type="button"
+                className={`form__chip${reminderPosition === "center" ? " form__chip--active" : ""}`}
+                onClick={() => setReminderPosition("center")}
+                title="Middle of the screen"
+              >
+                Center
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {error && <p className="form__error">{error}</p>}

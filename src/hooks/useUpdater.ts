@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { check, type Update } from "@tauri-apps/plugin-updater";
+import { relaunch } from "@tauri-apps/plugin-process";
 
 export type UpdateStatus = "idle" | "checking" | "uptodate" | "downloading" | "ready" | "error";
 
@@ -66,9 +67,11 @@ export function useUpdater(): Updater {
   const restart = useCallback(async () => {
     if (!pending) return;
     try {
-      // on Windows this hands off to the installer and exits; the installer relaunches
-      // the app afterwards, so no manual restart is needed
+      // On Windows this hands off to the installer and exits; the installer relaunches
+      // the app afterwards, so no manual restart is needed. macOS keeps running after
+      // installing, so the app has to relaunch itself to pick up the new bundle.
       await pending.install({ restartAfterInstall: true });
+      await relaunch();
     } catch {
       setStatus("error");
     }

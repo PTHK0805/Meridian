@@ -51,8 +51,8 @@ function App() {
   }, [settings.pinned]);
 
   useEffect(() => {
-    // Windows can drop the topmost flag (after a fullscreen app, for instance), so
-    // re-assert it whenever the widget regains focus
+    // Some window managers drop the topmost flag after a fullscreen app takes over,
+    // so re-assert it whenever the widget regains focus
     const reassert = () => {
       if (settings.pinned) void setPinned(true);
     };

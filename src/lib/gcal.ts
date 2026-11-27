@@ -98,6 +98,7 @@ export function toMeetings(cache: FeedCache, leadMinutes: number | null): Meetin
     timeZone: event.timeZone,
     leadMinutes: event.allDay ? null : leadMinutes,
     sound: true,
+    reminderPosition: "corner" as const,
     link: event.link,
     source: "google" as const,
     allDay: event.allDay,

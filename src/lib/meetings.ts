@@ -14,6 +14,9 @@ export interface RecurrenceRule {
   skippedDates: string[];
 }
 
+/** Where a reminder card appears on screen. */
+export type ReminderPosition = "corner" | "center";
+
 export interface Meeting {
   id: string;
   title: string;
@@ -26,6 +29,8 @@ export interface Meeting {
   leadMinutes: number | null;
   /** Whether the reminder card plays a chime. */
   sound: boolean;
+  /** Where the reminder card appears: bottom-right corner or middle of the screen. */
+  reminderPosition: ReminderPosition;
   /** Video-call URL for the meeting, or null. */
   link: string | null;
   /** Where the meeting came from; imported events are read-only in the UI. */
@@ -45,6 +50,7 @@ export interface PendingReminder {
   body: string;
   sound: boolean;
   link: string | null;
+  position: ReminderPosition;
 }
 
 export const LEAD_OPTIONS: (number | null)[] = [null, 0, 1, 3, 5, 10, 15, 30];
@@ -92,6 +98,7 @@ function sanitize(raw: unknown): Meeting | null {
     timeZone,
     leadMinutes,
     sound: value.sound !== false,
+    reminderPosition: value.reminderPosition === "center" ? "center" : "corner",
     link: normalizeLink(value.link),
     source: value.source === "google" ? "google" : "local",
     allDay: value.allDay === true,
@@ -148,6 +155,7 @@ export function newMeeting(date: string, timeZone: string, time?: string): Meeti
     timeZone,
     leadMinutes: 5,
     sound: true,
+    reminderPosition: "corner",
     link: null,
     source: "local",
     allDay: false,
@@ -282,6 +290,7 @@ export function remindersFor(meetings: Meeting[], now: Date, hour12: boolean): P
       body: bodyFor(meeting, instant, hour12),
       sound: meeting.sound,
       link: meeting.link,
+      position: meeting.reminderPosition,
     });
   }
   return reminders.sort((a, b) => a.fireAtMs - b.fireAtMs);

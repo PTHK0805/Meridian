@@ -16,9 +16,11 @@ interface NotificationCardProps {
   body: string;
   sound: boolean;
   link: string | null;
+  /** The centred, larger card that mirrors the bottom-right one. */
+  center: boolean;
 }
 
-export function NotificationCard({ title, body, sound, link }: NotificationCardProps) {
+export function NotificationCard({ title, body, sound, link, center }: NotificationCardProps) {
   const [themeMode] = useState(() => loadSettings().theme);
   const resolvedTheme = useResolvedTheme(themeMode);
   const [closing, setClosing] = useState(false);
@@ -56,7 +58,11 @@ export function NotificationCard({ title, body, sound, link }: NotificationCardP
   };
 
   return (
-    <div className={`notify${closing ? " notify--closing" : ""}`} data-theme={resolvedTheme}>
+    <div
+      className={`notify${center ? " notify--center" : ""}${closing ? " notify--closing" : ""}`}
+      data-theme={resolvedTheme}
+      role="alert"
+    >
       <button
         type="button"
         className="notify__main"

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  macOS menu-bar (template) icon: the same meridian "M" as the app icon, on a
+  transparent square, drawn black. macOS tints template images to match the menu
+  bar, so the glyph must be solid with no background or gradients.
+
+  Regenerate tray-template.png after editing:
+    npx tauri icon src-tauri/icons/tray-template.svg -o <tmp-dir> -p 128
+  and copy <tmp-dir>/128x128.png over src-tauri/icons/tray-template.png.
+-->
+<svg width="708" height="708" viewBox="158 171 708 708" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path
+    d="M 300 730
+       C 232 640 226 460 318 320
+       L 512 552
+       L 706 320
+       C 798 460 792 640 724 730"
+    stroke="#000000"
+    stroke-width="96"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
