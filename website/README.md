@@ -11,7 +11,7 @@ npm run dev
 
 Open http://localhost:3000.
 
-For a production deployment, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL` to the site's public origin. This is used to generate absolute Open Graph and Twitter image URLs.
+Vercel deployments automatically use `VERCEL_PROJECT_PRODUCTION_URL` for absolute Open Graph and Twitter image URLs. To override that origin, copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SITE_URL`. Enable access to System Environment Variables in the Vercel project settings for automatic detection.
 
 ## Verify
 

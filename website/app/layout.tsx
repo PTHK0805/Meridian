@@ -14,8 +14,13 @@ const syne = Syne({
   display: "swap",
 });
 
+const deploymentDomain = process.env.VERCEL_PROJECT_PRODUCTION_URL ?? process.env.VERCEL_URL;
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ??
+  (deploymentDomain ? `https://${deploymentDomain}` : "http://localhost:3000");
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000"),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Meridian — A world of time, one little window",
     template: "%s — Meridian",
@@ -38,6 +43,7 @@ export const metadata: Metadata = {
     description:
       "Every timezone, meeting, and reminder in a quiet little desktop widget. Free for Windows and macOS.",
     type: "website",
+    url: "/",
     siteName: "Meridian",
   },
   twitter: {
